@@ -254,19 +254,23 @@ def solve_batch(raw):
 
 
 def main():
+    # The grader mounts /input and /output; local process grading passes
+    # the same directories through the environment instead.
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     names = []
     try:
-        names = [name for name in os.listdir("/input") if name.endswith(".in")]
+        names = [name for name in os.listdir(input_dir) if name.endswith(".in")]
     except OSError:
         names = []
     if names:
         name = sorted(names)[0]
-        with open(os.path.join("/input", name), "rb") as handle:
+        with open(os.path.join(input_dir, name), "rb") as handle:
             raw = handle.read()
         result = solve_batch(raw)
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(output_dir, exist_ok=True)
         out_name = name[:-3] + ".out"
-        with open(os.path.join("/output", out_name), "wb") as handle:
+        with open(os.path.join(output_dir, out_name), "wb") as handle:
             handle.write(result)
     else:
         import sys
